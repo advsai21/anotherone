@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For Moon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Sacramento&family=Lato:wght@100;300&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --ink: #0d0a0b;
+    --parchment: #f5ede0;
+    --gold: #c8974a;
+    --gold-soft: #e8c87a;
+    --blush: #c4826a;
+    --cream: #fdf6ec;
+    --shadow: rgba(10, 5, 3, 0.7);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: #0d0a0b;
+    min-height: 100vh;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+  }
+
+  /* ── VIGNETTE ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(5, 2, 2, 0.75) 100%);
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  /* ── PARTICLES ── */
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--gold-soft);
+    border-radius: 50%;
+    opacity: 0;
+    animation: drift var(--dur) var(--delay) infinite ease-in-out;
+  }
+
+  @keyframes drift {
+    0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(var(--sway)); opacity: 0; }
+  }
+
+  /* ── WRAPPER ── */
+  .wrapper {
+    position: relative;
+    z-index: 10;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 120px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 0;
+    padding: 60px 0;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Lato', sans-serif;
+    font-weight: 100;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+    animation: fadeUp 1.2s 0.3s forwards ease-out;
+  }
+
+  .hero-title {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(72px, 18vw, 120px);
+    color: var(--cream);
+    line-height: 1;
+    margin: 16px 0 20px;
+    opacity: 0;
+    animation: fadeUp 1.4s 0.6s forwards ease-out;
+    text-shadow: 0 0 60px rgba(200, 150, 74, 0.25);
+  }
+
+  .hero-divider {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin: 8px auto 32px;
+    opacity: 0;
+    animation: fadeIn 1.5s 1.2s forwards ease-out;
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: rgba(245, 237, 224, 0.55);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 1.2s 1.5s forwards ease-out;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s 2.5s forwards ease-out;
+  }
+
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(200, 150, 74, 0.5);
+    font-weight: 100;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: pulse-line 2s 3s infinite ease-in-out;
+  }
+
+  @keyframes pulse-line {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 0.8; transform: scaleY(1.1); }
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'Lato', sans-serif;
+    font-weight: 100;
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 60px;
+    opacity: 0;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    transform: translateY(20px);
+  }
+
+  .section-label.visible { opacity: 0.7; transform: translateY(0); }
+
+  /* ── NOTE CARDS ── */
+  .notes-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+  }
+
+  .note {
+    position: relative;
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .note.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .note:nth-child(odd) { transform: translateY(50px) rotate(-0.4deg); }
+  .note:nth-child(even) { transform: translateY(50px) rotate(0.3deg); }
+  .note.visible:nth-child(odd),
+  .note.visible:nth-child(even) { transform: translateY(0) rotate(0); }
+
+  .note-inner {
+    background: var(--parchment);
+    border-radius: 2px;
+    padding: 48px 44px 52px;
+    position: relative;
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.3),
+      0 8px 32px rgba(0,0,0,0.5),
+      0 32px 80px rgba(0,0,0,0.4),
+      inset 0 0 0 1px rgba(200, 150, 74, 0.08);
+  }
+
+  /* Paper texture lines */
+  .note-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 27px,
+      rgba(180, 160, 130, 0.12) 27px,
+      rgba(180, 160, 130, 0.12) 28px
+    );
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* Left margin line */
+  .note-inner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 72px;
+    width: 1px;
+    height: 100%;
+    background: rgba(200, 130, 106, 0.18);
+    pointer-events: none;
+  }
+
+  .note-number {
+    font-family: 'Sacramento', cursive;
+    font-size: 13px;
+    color: var(--blush);
+    opacity: 0.6;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .note-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(17px, 4vw, 20px);
+    line-height: 1.85;
+    color: #2c1e14;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+  }
+
+  .note-body em {
+    font-style: italic;
+    color: var(--blush);
+  }
+
+  .note-sig {
+    font-family: 'Sacramento', cursive;
+    font-size: 28px;
+    color: var(--blush);
+    margin-top: 28px;
+    display: block;
+    opacity: 0.85;
+  }
+
+  /* Wax seal */
+  .seal {
+    position: absolute;
+    bottom: -22px;
+    right: 32px;
+    width: 44px;
+    height: 44px;
+    background: radial-gradient(circle at 40% 35%, #c0503a, #8a2c1e);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 4px 16px rgba(140, 44, 30, 0.5), 0 0 0 3px rgba(200, 80, 58, 0.15);
+    transform: rotate(-15deg);
+    z-index: 20;
+  }
+
+  /* ── CLOSING ── */
+  .closing {
+    text-align: center;
+    padding: 100px 0 60px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+
+  .closing.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .closing-line {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0 auto 40px;
+  }
+
+  .closing-title {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(40px, 10vw, 64px);
+    color: var(--cream);
+    opacity: 0.9;
+    margin-bottom: 16px;
+  }
+
+  .closing-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: rgba(245, 237, 224, 0.35);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .note-inner { padding: 36px 28px 40px; }
+    .note-inner::after { left: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating dust particles -->
+<div id="particles"></div>
+
+<div class="wrapper">
+
+  <!-- ── HERO ── -->
+  <section class="hero" style="position:relative;">
+    <p class="hero-eyebrow">a collection of truths</p>
+    <h1 class="hero-title">Moon</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">things I never said loud enough</p>
+
+    <div class="scroll-hint">
+      <span>read me</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ── NOTES ── -->
+  <p class="section-label" id="sec-label">— the letters —</p>
+
+  <div class="notes-stack" id="notes">
+
+    <div class="note">
+      <div class="note-inner">
+        <span class="note-number">001</span>
+        <p class="note-body">
+          There are moments I look at you and I forget every word I ever knew. 
+          You exist like a poem I don't deserve to read, 
+          and yet here I am — <em>completely memorised.</em>
+        </p>
+        <span class="note-sig">— always</span>
+      </div>
+      <div class="seal">♡</div>
+    </div>
+
+    <div class="note">
+      <div class="note-inner">
+        <span class="note-number">002</span>
+        <p class="note-body">
+          I think about the small things. The way you laugh right before you mean it. 
+          The way you say my name like it belongs to you. 
+          It does. <em>It always has.</em>
+        </p>
+        <span class="note-sig">— yours</span>
+      </div>
+      <div class="seal">✦</div>
+    </div>
+
+    <div class="note">
+      <div class="note-inner">
+        <span class="note-number">003</span>
+        <p class="note-body">
+          If I could freeze any moment in time, I wouldn't pick the grand ones. 
+          I'd pick the quiet ones — just us, nowhere important, 
+          and you being <em>exactly yourself.</em>
+          That is the most beautiful thing I have ever witnessed.
+        </p>
+        <span class="note-sig">— in awe</span>
+      </div>
+      <div class="seal">◇</div>
+    </div>
+
+    <div class="note">
+      <div class="note-inner">
+        <span class="note-number">004</span>
+        <p class="note-body">
+          Some nights I lie awake not from worry but from wonder — 
+          wondering how someone like you chose someone like me, 
+          and deciding I will spend every single day 
+          being <em>worth that choice.</em>
+        </p>
+        <span class="note-sig">— I promise</span>
+      </div>
+      <div class="seal">♡</div>
+    </div>
+
+    <div class="note">
+      <div class="note-inner">
+        <span class="note-number">005</span>
+        <p class="note-body">
+          You are the kind of rare that people write songs about 
+          and I am the lucky one who gets to <em>live inside the song.</em>
+        </p>
+        <span class="note-sig">— lucky</span>
+      </div>
+      <div class="seal">✦</div>
+    </div>
+
+    <div class="note">
+      <div class="note-inner">
+        <span class="note-number">006</span>
+        <p class="note-body">
+          I don't know what I believed in before you. 
+          But I know that now I believe in <em>this</em> — 
+          in us, in the way we make even ordinary days 
+          feel like something worth remembering.
+        </p>
+        <span class="note-sig">— believing</span>
+      </div>
+      <div class="seal">◇</div>
+    </div>
+
+  </div>
+
+  <!-- ── CLOSING ── -->
+  <div class="closing" id="closing">
+    <div class="closing-line"></div>
+    <p class="closing-title">forever, yours</p>
+    <p class="closing-sub">no expiry date · no fine print</p>
+  </div>
+
+</div>
+
+<script>
+  // ── PARTICLES ──
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const left = Math.random() * 100;
+    const dur  = 12 + Math.random() * 18;
+    const delay = Math.random() * 20;
+    const sway = (Math.random() - 0.5) * 120;
+    const size = Math.random() < 0.3 ? 3 : 2;
+    p.style.cssText = `
+      left: ${left}%;
+      width: ${size}px;
+      height: ${size}px;
+      --dur: ${dur}s;
+      --delay: -${delay}s;
+      --sway: ${sway}px;
+    `;
+    container.appendChild(p);
+  }
+
+  // ── SCROLL REVEAL ──
+  const observerOptions = { threshold: 0.15 };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.note, .section-label, .closing').forEach(el => {
+    observer.observe(el);
+  });
+
+  // Stagger notes
+  document.querySelectorAll('.note').forEach((note, i) => {
+    note.style.transitionDelay = `${i * 0.08}s`;
+  });
+
+  // ── CURSOR GLOW ──
+  const glow = document.createElement('div');
+  glow.style.cssText = `
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,150,74,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 997;
+    transform: translate(-50%, -50%);
+    transition: left 0.8s ease, top 0.8s ease;
+  `;
+  document.body.appendChild(glow);
+
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+</script>
+</body>
+</html>
